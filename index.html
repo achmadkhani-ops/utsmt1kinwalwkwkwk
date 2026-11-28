@@ -1,0 +1,591 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CBT Latihan Soal UT - Teman Belajar Mandiri</title>
+    <meta name="description" content="Aplikasi CBT Latihan Soal UT dari uploadan PDF kisi-kisi: Mode Ujian 45 Acak, Mode Kisi-kisi Sesuai PDF, dan Mode Latihan Langsung">
+    <meta name="theme-color" content="#f0f5ff" id="meta-theme-color">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- PDF.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+</head>
+<body class="light-mode">
+
+    <!-- Container Utama Tampilan Aplikasi (Mobile Frame) -->
+    <div class="mobile-app-wrapper">
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 0: SISTEM LOGIN KEAMANAN (HINT USER/PASS DIHAPUS)       -->
+        <!-- ============================================================== -->
+        <div id="screen-login" class="login-screen">
+            <div class="login-inner">
+                <div class="login-brand">
+                    <!-- Cute SVG Mascot Avatar -->
+                    <div class="mascot-avatar-circle">
+                        <svg class="mascot-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="100" height="100" rx="30" fill="#3B82F6"/>
+                            <!-- Ears -->
+                            <ellipse cx="28" cy="24" rx="10" ry="12" fill="#2563EB"/>
+                            <ellipse cx="72" cy="24" rx="10" ry="12" fill="#2563EB"/>
+                            <ellipse cx="28" cy="24" rx="5" ry="7" fill="#60A5FA"/>
+                            <ellipse cx="72" cy="24" rx="5" ry="7" fill="#60A5FA"/>
+                            <!-- Body -->
+                            <rect x="18" y="24" width="64" height="64" rx="26" fill="#3B82F6"/>
+                            <!-- Belly patch -->
+                            <ellipse cx="50" cy="62" rx="22" ry="18" fill="#60A5FA" opacity="0.6"/>
+                            <!-- Eyes -->
+                            <ellipse cx="38" cy="46" rx="6.5" ry="8" fill="#0F172A"/>
+                            <ellipse cx="62" cy="46" rx="6.5" ry="8" fill="#0F172A"/>
+                            <!-- Eye sparkles -->
+                            <circle cx="36" cy="43" r="2.5" fill="white"/>
+                            <circle cx="60" cy="43" r="2.5" fill="white"/>
+                            <circle cx="40" cy="48" r="1.2" fill="white"/>
+                            <circle cx="64" cy="48" r="1.2" fill="white"/>
+                            <!-- Cheeks -->
+                            <circle cx="28" cy="54" r="4.5" fill="#F472B6" opacity="0.7"/>
+                            <circle cx="72" cy="54" r="4.5" fill="#F472B6" opacity="0.7"/>
+                            <!-- Cute Smile -->
+                            <path d="M44 54 Q50 60 56 54" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <h2>Latihan Soal UT</h2>
+                    <p>Masuk untuk membuka sesi latihan soal mandiri</p>
+                </div>
+
+                <form id="login-form" class="foku-card login-card-form">
+                    <div id="login-error-alert" class="login-alert hidden">
+                        ⚠️ Akses ditolak! Periksa kembali akun Anda.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-username">Username</label>
+                        <div class="input-pill">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="login-username" class="form-control-pill" placeholder="Masukkan username" autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-pill">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="login-password" class="form-control-pill" placeholder="Masukkan password" autocomplete="current-password" required>
+                            <button type="button" id="btn-toggle-password" class="btn-toggle-pwd" title="Lihat password">👁️</button>
+                        </div>
+                    </div>
+
+                    <div class="login-options-row">
+                        <label class="remember-label">
+                            <input type="checkbox" id="login-remember" checked>
+                            <span>Ingat Saya di perangkat ini</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" id="btn-submit-login" class="btn-black-pill">
+                        Masuk ke Sesi Belajar 🚀
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- APP SHELL: SETELAH LOGIN                                       -->
+        <!-- ============================================================== -->
+        <div id="app-shell" class="app-shell hidden">
+
+            <!-- TOP STATUS & HEADER BAR -->
+            <header class="app-top-bar">
+                <div class="header-left">
+                    <span id="greeting-time" class="greeting-sub">Selamat Belajar</span>
+                    <h1 id="greeting-date" class="greeting-main">28 November 2026</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Dark Mode Toggle Button -->
+                    <button type="button" id="btn-toggle-dark-mode" class="pill-icon-btn" title="Ganti Mode Gelap/Terang">
+                        <span id="dark-mode-icon">🌙</span>
+                    </button>
+                    <!-- Target Badge -->
+                    <div class="streak-pill" id="btn-header-streak" title="Target Latihan UT">
+                        <span class="streak-fire">🎯</span>
+                        <span class="streak-num" id="header-stat-badge">45</span>
+                    </div>
+                    <!-- Logout Button -->
+                    <button type="button" id="btn-logout" class="pill-icon-btn btn-danger-pill" title="Keluar">
+                        <span>🚪</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- MAIN SCROLLABLE CONTENT -->
+            <main class="main-content-scroll">
+
+                <!-- ========================================================== -->
+                <!-- VIEW 1: HOME DASHBOARD (UPLOAD PDF & 3 MODE BELAJAR)        -->
+                <!-- ========================================================== -->
+                <section id="section-dashboard" class="view-section">
+                    
+                    <!-- HERO CHARACTER CARD -->
+                    <div class="foku-hero-card">
+                        <div class="hero-sparkle sp-1">✦</div>
+                        <div class="hero-sparkle sp-2">✦</div>
+                        <div class="hero-sparkle sp-3">★</div>
+
+                        <div class="hero-header-row">
+                            <div class="hero-name-tag">
+                                <span>Teman Belajar UT</span>
+                                <span class="edit-icon">✨</span>
+                            </div>
+                        </div>
+
+                        <!-- Speech Bubble -->
+                        <div class="speech-bubble animate-bounce-soft">
+                            <span id="mascot-speech-text">Upload file PDF kisi-kisi atau soal ujian Anda untuk mulai belajar mandiri!</span>
+                            <div class="bubble-arrow"></div>
+                        </div>
+
+                        <!-- Cute Mascot Display -->
+                        <div class="hero-mascot-center">
+                            <svg class="hero-mascot-svg" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g filter="url(#shadow-mascot)">
+                                    <!-- Ears -->
+                                    <ellipse cx="38" cy="34" rx="14" ry="17" fill="#2563EB"/>
+                                    <ellipse cx="102" cy="34" rx="14" ry="17" fill="#2563EB"/>
+                                    <ellipse cx="38" cy="34" rx="7" ry="10" fill="#60A5FA"/>
+                                    <ellipse cx="102" cy="34" rx="7" ry="10" fill="#60A5FA"/>
+                                    <!-- Body -->
+                                    <rect x="22" y="32" width="96" height="92" rx="38" fill="#3B82F6"/>
+                                    <!-- Belly Highlight -->
+                                    <ellipse cx="70" cy="85" rx="34" ry="26" fill="#60A5FA" opacity="0.6"/>
+                                    <!-- Big Cute Eyes -->
+                                    <ellipse cx="52" cy="64" rx="10.5" ry="13" fill="#0F172A"/>
+                                    <ellipse cx="88" cy="64" rx="10.5" ry="13" fill="#0F172A"/>
+                                    <!-- Sparkles in eyes -->
+                                    <circle cx="49" cy="59" r="4.2" fill="white"/>
+                                    <circle cx="85" cy="59" r="4.2" fill="white"/>
+                                    <circle cx="55" cy="68" r="2" fill="white"/>
+                                    <circle cx="91" cy="68" r="2" fill="white"/>
+                                    <!-- Cheeks -->
+                                    <circle cx="36" cy="76" r="6.5" fill="#F472B6" opacity="0.75"/>
+                                    <circle cx="104" cy="76" r="6.5" fill="#F472B6" opacity="0.75"/>
+                                    <!-- Sweet Smile -->
+                                    <path d="M62 76 Q70 85 78 76" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                                    <!-- Tiny graduation cap -->
+                                    <polygon points="70,12 105,26 70,36 35,26" fill="#1E293B"/>
+                                    <polygon points="70,30 92,26 70,22 48,26" fill="#F59E0B"/>
+                                    <line x1="102" y1="26" x2="108" y2="42" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+                                </g>
+                                <defs>
+                                    <filter id="shadow-mascot" x="10" y="8" width="120" height="126" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                                        <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.25"/>
+                                    </filter>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <!-- 2 Stats Pills at bottom of hero -->
+                        <div class="hero-stats-row">
+                            <div class="hero-stat-pill">
+                                <span class="stat-emoji">📚</span>
+                                <div class="stat-meta">
+                                    <span class="stat-lbl">Bank Soal</span>
+                                    <strong class="stat-val" id="hero-total-bank-val">0 Butir (Upload PDF)</strong>
+                                </div>
+                            </div>
+                            <div class="hero-stat-pill">
+                                <span class="stat-emoji">⏱️</span>
+                                <div class="stat-meta">
+                                    <span class="stat-lbl">Standar UT</span>
+                                    <strong class="stat-val">45 Soal / 90m</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KOTAK UPLOAD FILE PDF (PRIMARY INPUT) -->
+                    <div class="upload-primary-card foku-card">
+                        <div class="card-section-title">
+                            <h3>📂 Upload PDF Kisi-kisi Soal</h3>
+                            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+                                Unggah file PDF kisi-kisi atau latihan soal dari HP / Laptop Anda:
+                            </p>
+                        </div>
+
+                        <div id="drop-zone" class="foku-drop-zone">
+                            <span class="drop-icon-foku">📄</span>
+                            <div class="drop-text-main">Pilih file PDF kisi-kisi</div>
+                            <div class="drop-text-sub">Mendukung otomatis bersihkan watermark & deteksi kunci jawaban</div>
+                            <input type="file" id="file-input" accept="application/pdf" class="hidden">
+                            <button type="button" id="btn-select-file" class="btn-black-pill" style="margin-top: 10px;">
+                                📁 Pilih File PDF dari HP / Laptop
+                            </button>
+                        </div>
+
+                        </div>
+
+                    <!-- ACTIVE LOADED PDF STATUS & 3 LEARNING MODES (MUNCUL SETELAH FILE DIMUAT) -->
+                    <div id="active-pdf-section" class="active-pdf-section hidden">
+                        
+                        <!-- File Info Bar -->
+                        <div class="foku-card loaded-source-banner">
+                            <div class="banner-file-info">
+                                <span class="banner-icon">📑</span>
+                                <div>
+                                    <div class="banner-filename" id="loaded-pdf-title">Nama File PDF</div>
+                                    <div class="banner-badge" id="loaded-pdf-badge">✓ 45 Butir Soal Terdeteksi</div>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-change-pdf" class="btn-ghost-pill-sm">
+                                🔄 Ganti File
+                            </button>
+                        </div>
+
+                        <!-- 3 PILIHAN MODE BELAJAR UTAMA -->
+                        <div class="modes-container">
+                            <div class="card-section-title" style="margin: 14px 4px 10px 4px;">
+                                <h3 style="font-size: 1.05rem;">Pilih Mode Belajar:</h3>
+                            </div>
+
+                            <!-- MODE 1: LATIHAN SOAL 45 (DIACAK TERUS) -->
+                            <div class="mode-card foku-card" id="card-mode-exam">
+                                <div class="mode-card-header">
+                                    <div class="mode-badge-tag tag-primary">Mode 1: Simulasi Ujian</div>
+                                    <div class="mode-icon-circle">🎯</div>
+                                </div>
+                                <h4 class="mode-title">Latihan 45 Soal (Diacak Terus)</h4>
+                                <p class="mode-desc">
+                                    45 soal diacak dari bank soal, pilihan A-D diacak, dengan timer CBT UT 90 menit. Selesai ujian langsung muncul skor, grade, dan tombol acak 45 soal baru.
+                                </p>
+                                <div class="mode-meta-row">
+                                    <span>⏱️ Timer 90m (Custom)</span>
+                                    <span>🔀 Acak Soal & Opsi</span>
+                                </div>
+                                <button type="button" id="btn-start-mode-exam" class="btn-black-pill">
+                                    Mulai Ujian 45 Soal Acak 🚀
+                                </button>
+                            </div>
+
+                            <!-- MODE 2: MODE KISI-KISI SESUAI PDF -->
+                            <div class="mode-card foku-card" id="card-mode-kisi">
+                                <div class="mode-card-header">
+                                    <div class="mode-badge-tag tag-accent">Mode 2: Kisi-kisi Asli</div>
+                                    <div class="mode-icon-circle">📋</div>
+                                </div>
+                                <h4 class="mode-title">Kisi-kisi Sesuai PDF</h4>
+                                <p class="mode-desc">
+                                    Seluruh soal urut sesuai nomor di PDF (No. 1 s/d selesai), lengkap dengan kunci jawaban bertanda centang hijau ✓ dan kotak pembahasan di bawah tiap butir soal.
+                                </p>
+                                <div class="mode-meta-row">
+                                    <span>📖 Urut Sesuai PDF</span>
+                                    <span>🔍 Fitur Cari Soal</span>
+                                </div>
+                                <button type="button" id="btn-start-mode-kisi" class="btn-primary-pill">
+                                    Buka Kisi-kisi Lengkap 📖
+                                </button>
+                            </div>
+
+                            <!-- MODE 3: MODE LATIHAN LANGSUNG (INSTANT FEEDBACK) -->
+                            <div class="mode-card foku-card" id="card-mode-instant">
+                                <div class="mode-card-header">
+                                    <div class="mode-badge-tag tag-success">Mode 3: Latihan Langsung</div>
+                                    <div class="mode-icon-circle">💡</div>
+                                </div>
+                                <h4 class="mode-title">Latihan Langsung (Keluar Jawaban & Penjelasan)</h4>
+                                <p class="mode-desc">
+                                    Jawab soal satu per satu santai. Begitu klik opsi, <strong>seketika muncul status Benar/Salah beserta pembahasan lengkap</strong> persis seperti di kisi-kisi PDF!
+                                </p>
+                                <div class="mode-meta-row">
+                                    <span>⚡ Instant Feedback</span>
+                                    <span>💡 Pembahasan Lengkap</span>
+                                </div>
+                                <button type="button" id="btn-start-mode-instant" class="btn-success-pill">
+                                    Mulai Latihan Langsung ✨
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <!-- SECTION: DURASI TIMER (UNTUK MODE UJIAN) -->
+                        <div class="focus-time-card foku-card" style="margin-top: 14px;">
+                            <div class="card-section-title">
+                                <h3>Pengaturan Timer Ujian (Mode 1)</h3>
+                            </div>
+
+                            <div class="time-adjuster-box">
+                                <button type="button" id="btn-time-minus" class="time-step-btn">−</button>
+                                <div class="time-center-display">
+                                    <span class="time-big-num" id="display-timer-val">90</span>
+                                    <span class="time-unit-lbl">menit</span>
+                                </div>
+                                <button type="button" id="btn-time-plus" class="time-step-btn">+</button>
+                            </div>
+
+                            <div class="time-presets-row">
+                                <button type="button" class="time-preset-pill" data-time="45">45m</button>
+                                <button type="button" class="time-preset-pill" data-time="60">60m</button>
+                                <button type="button" class="time-preset-pill active" data-time="90">90m (UT)</button>
+                                <button type="button" class="time-preset-pill" data-time="0">Santai</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div style="height: 30px;"></div>
+                </section>
+
+                <!-- ========================================================== -->
+                <!-- VIEW 2: MODE KISI-KISI SESUAI PDF (URUT & LENGKAP)          -->
+                <!-- ========================================================== -->
+                <section id="section-bank" class="view-section hidden">
+                    <div class="section-top-nav">
+                        <button type="button" id="btn-bank-back" class="circle-back-btn">‹</button>
+                        <h2 class="view-title">Kisi-kisi Sesuai PDF</h2>
+                        <button type="button" id="btn-bank-start-now" class="pill-action-btn">Latihan 🚀</button>
+                    </div>
+
+                    <div class="bank-stats-summary foku-card">
+                        <div class="bank-title-row">
+                            <h3 id="bank-current-matkul-title">Kisi-kisi Soal</h3>
+                            <span id="bank-count-badge" class="badge-pill">0 Soal</span>
+                        </div>
+                        <div class="bank-quick-counters">
+                            <span>✅ Kunci Terdeteksi: <strong id="bank-valid-count">0</strong></span>
+                            <span>💡 Dilengkapi Pembahasan</span>
+                        </div>
+                        <!-- Search Box -->
+                        <div class="bank-search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="bank-search-input" placeholder="Cari nomor atau kata kunci soal..." class="form-control-pill">
+                        </div>
+                    </div>
+
+                    <div id="question-list-container" class="question-list-foku">
+                        <!-- Daftar butir soal urut sesuai PDF -->
+                    </div>
+
+                    <div style="height: 40px;"></div>
+                </section>
+
+                <!-- ========================================================== -->
+                <!-- VIEW 3: SESI LATIHAN CBT (MODE 1 & MODE 3)                 -->
+                <!-- ========================================================== -->
+                <section id="section-exam" class="view-section hidden">
+                    
+                    <!-- Top Exam Session Header -->
+                    <div class="exam-foku-header">
+                        <div class="exam-header-left">
+                            <button type="button" id="btn-exam-back" class="btn-top-back" title="Kembali ke Menu Utama">‹ Menu</button>
+                            <span class="exam-mode-badge" id="exam-mode-label">Mode Ujian</span>
+                            <span class="exam-q-indicator">
+                                Soal <strong id="q-current-num">1</strong> / <span id="q-total-num">45</span>
+                            </span>
+                        </div>
+                        
+                        <!-- Right Pill: Timer for Exam Mode, or Score for Instant Practice Mode -->
+                        <div class="exam-timer-pill" id="exam-timer-container">
+                            <span id="exam-timer-icon">⏱️</span>
+                            <span id="exam-timer-display">90:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Instant Practice Mode Live Score Banner -->
+                    <div id="instant-score-bar" class="instant-score-banner hidden">
+                        <span class="stat-tag tag-correct">✓ Benar: <strong id="instant-correct-num">0</strong></span>
+                        <span class="stat-tag tag-wrong">✗ Salah: <strong id="instant-wrong-num">0</strong></span>
+                        <span class="stat-tag tag-remaining">📌 Sisa: <strong id="instant-remain-num">0</strong></span>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="foku-question-card">
+                        <div id="q-text" class="q-text-body">
+                            Memuat pertanyaan...
+                        </div>
+                    </div>
+
+                    <!-- Options List -->
+                    <div id="q-options-container" class="foku-options-list">
+                        <!-- Options A, B, C, D rendered here -->
+                    </div>
+
+                    <!-- Instant Explanation Box (Mode Latihan Langsung) -->
+                    <div id="q-explanation-box" class="foku-explanation-box hidden">
+                        <div class="exp-title-row">
+                            <span class="exp-title">💡 Pembahasan & Kunci Jawaban:</span>
+                            <span id="exp-status-pill" class="badge-tag"></span>
+                        </div>
+                        <div id="q-explanation-text" class="exp-body-text"></div>
+                    </div>
+
+                    <!-- Spacer for sticky bottom bar -->
+                    <div style="height: 90px;"></div>
+                </section>
+
+                <!-- ========================================================== -->
+                <!-- VIEW 4: HASIL UJIAN & SKOR AKHIR                           -->
+                <!-- ========================================================== -->
+                <section id="section-result" class="view-section hidden">
+                    
+                    <div class="result-foku-hero foku-card">
+                        <div class="score-circle-foku">
+                            <span id="result-score" class="score-big">0</span>
+                            <span class="score-sub">Skor Akhir</span>
+                        </div>
+
+                        <div id="result-grade-badge" class="grade-pill-foku grade-a">Nilai: A</div>
+                        <h3 id="result-status-text" class="result-headline">Sangat Memuaskan (Lulus)</h3>
+
+                        <div class="stats-four-grid">
+                            <div class="stat-cell">
+                                <strong id="result-correct-count" style="color: var(--success);">0</strong>
+                                <span>Benar</span>
+                            </div>
+                            <div class="stat-cell">
+                                <strong id="result-wrong-count" style="color: var(--danger);">0</strong>
+                                <span>Salah</span>
+                            </div>
+                            <div class="stat-cell">
+                                <strong id="result-empty-count" style="color: var(--warning);">0</strong>
+                                <span>Kosong</span>
+                            </div>
+                            <div class="stat-cell">
+                                <strong id="result-duration">-</strong>
+                                <span>Durasi</span>
+                            </div>
+                        </div>
+
+                        <div class="result-buttons-stack">
+                            <button type="button" id="btn-retake-all" class="btn-black-pill">
+                                🔄 Acak 45 Soal Baru
+                            </button>
+                            <button type="button" id="btn-retake-wrong" class="btn-primary-pill">
+                                🎯 Ulangi Soal yang Salah
+                            </button>
+                            <button type="button" id="btn-back-to-dashboard" class="btn-ghost-pill">
+                                🏠 Kembali ke Menu Utama
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter & Review List -->
+                    <div class="review-section-header">
+                        <h4>📖 Pembahasan Detail</h4>
+                        <div class="filter-pill-group">
+                            <button type="button" id="btn-filter-all" class="filter-btn active">Semua</button>
+                            <button type="button" id="btn-filter-wrong" class="filter-btn">Salah</button>
+                            <button type="button" id="btn-filter-correct" class="filter-btn">Benar</button>
+                        </div>
+                    </div>
+
+                    <div id="result-review-container" class="review-cards-list">
+                        <!-- Review list -->
+                    </div>
+
+                    <div style="height: 40px;"></div>
+                </section>
+
+            </main>
+
+            <!-- ============================================================== -->
+            <!-- BOTTOM NAVIGATION BAR                                          -->
+            <!-- ============================================================== -->
+            <nav id="app-bottom-nav" class="foku-bottom-nav">
+                <button type="button" class="nav-tab active" id="tab-nav-home" data-target="dashboard">
+                    <span class="tab-icon">🏠</span>
+                    <span class="tab-lbl">Home</span>
+                </button>
+                <button type="button" class="nav-tab" id="tab-nav-focus" data-target="exam">
+                    <span class="tab-icon">⏱️</span>
+                    <span class="tab-lbl">Latihan</span>
+                </button>
+                <button type="button" class="nav-tab" id="tab-nav-bank" data-target="bank">
+                    <span class="tab-icon">📚</span>
+                    <span class="tab-lbl">Kisi-kisi</span>
+                </button>
+                <button type="button" class="nav-tab" id="tab-nav-goals" data-target="result">
+                    <span class="tab-icon">🎯</span>
+                    <span class="tab-lbl">Skor</span>
+                </button>
+            </nav>
+
+            <!-- ============================================================== -->
+            <!-- FLOATING CBT EXAM CONTROLS (MUNCUL HANYA SAAT UJIAN AKTIF)     -->
+            <!-- ============================================================== -->
+            <div id="mobile-exam-bottom-bar" class="exam-floating-controls hidden">
+                <button type="button" id="mobile-btn-prev" class="exam-nav-pill">
+                    ‹ Prev
+                </button>
+                <button type="button" id="mobile-btn-doubtful" class="exam-doubt-pill">
+                    🚩 Ragu
+                </button>
+                <button type="button" id="mobile-btn-grid" class="exam-palette-pill">
+                    📋 No. <span id="mob-q-num">1</span>
+                </button>
+                <button type="button" id="mobile-btn-next" class="exam-nav-pill">
+                    Next ›
+                </button>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- SLIDE-UP 45 QUESTION GRID DRAWER                              -->
+            <!-- ============================================================== -->
+            <div id="mobile-drawer-overlay" class="drawer-overlay hidden">
+                <div class="drawer-sheet">
+                    <div class="drawer-drag-pill"></div>
+                    <div class="drawer-header">
+                        <h4>Daftar Nomor Soal</h4>
+                        <button type="button" id="btn-close-drawer" class="btn-close-drawer">&times;</button>
+                    </div>
+                    <div class="drawer-legend">
+                        <span><i class="dot dot-green"></i> Sudah</span>
+                        <span><i class="dot dot-yellow"></i> Ragu</span>
+                        <span><i class="dot dot-gray"></i> Belum</span>
+                    </div>
+                    <div id="mobile-drawer-nav-grid" class="drawer-grid-45">
+                        <!-- Numbers -->
+                    </div>
+                    <button type="button" id="mobile-btn-finish-exam" class="btn-danger-pill-full">
+                        Selesaikan Ujian Sekarang 🏁
+                    </button>
+                    <button type="button" id="mobile-btn-drawer-exit" class="btn-ghost-pill" style="width:100%; margin-top:8px;">
+                        🏠 Kembali ke Menu Utama
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOADING OVERLAY -->
+            <div id="matkul-loading-overlay" class="loading-overlay-foku hidden">
+                <div class="loading-card-foku">
+                    <div class="pulse-mascot">
+                        <svg width="60" height="60" viewBox="0 0 100 100" fill="none">
+                            <rect width="100" height="100" rx="30" fill="#3B82F6"/>
+                            <ellipse cx="28" cy="24" rx="10" ry="12" fill="#2563EB"/>
+                            <ellipse cx="72" cy="24" rx="10" ry="12" fill="#2563EB"/>
+                            <rect x="18" y="24" width="64" height="64" rx="26" fill="#3B82F6"/>
+                            <circle cx="38" cy="46" r="6" fill="#0F172A"/>
+                            <circle cx="62" cy="46" r="6" fill="#0F172A"/>
+                            <path d="M44 56 Q50 62 56 56" stroke="#0F172A" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <h3 id="loading-matkul-title">Mengekstrak Soal...</h3>
+                    <p id="loading-matkul-desc">Membersihkan watermark & mendeteksi kunci jawaban</p>
+                    <div class="loading-bar-track">
+                        <div id="loading-progress-bar" class="loading-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+        <script src="pdf-parser.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
